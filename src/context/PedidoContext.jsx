@@ -1,24 +1,59 @@
-import { createContext, useContext, useState } from 'react'
-import * as pedidoService from '../services/pedidoService'
+import { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import { useSesion } from './SesionContext'
+import { listarPedidosApi, crearPedidoApi, cambiarEstadoApi } from '../services/pedidoApiService'
+import { obtenerMensajeError } from '../services/authService'
 
 const PedidosContext = createContext(null)
 
 export function PedidosProvider({ children }) {
-  const [pedidos, setPedidos] = useState(() => pedidoService.listarPedidos())
+  const { usuario } = useSesion()
+  const [pedidos, setPedidos] = useState([])
+  const [cargado, setCargado] = useState(false)
+  const [error, setError] = useState('')
 
-  function crear(datos) {
-    const pedido = pedidoService.crearPedido(datos)
-    setPedidos(pedidoService.listarPedidos())
-    return pedido
+    useEffect(() => {
+    setPedidos([])
+    setCargado(false)
+    setError('')
+  }, [usuario?.id])
+
+    const recargar = useCallback(async () => {
+    setError('')
+    try {
+      setPedidos(await listarPedidosApi())
+    } catch (e) {
+      console.error(e)
+      setError(obtenerMensajeError(e))
+    } finally {
+      setCargado(true)
+    }
+  }, [])
+
+  async function crear(datos) {
+    try{
+      const nuevo = crearPedidoApi(datos)
+      await recargar()
+      return nuevo
+    } catch (e) {
+      throw new Error(obtenerMensajeError(e))
+    }
   }
 
-  function cambiarEstado(id, estado) {
-    pedidoService.actualizarEstadoPedido(id, estado)
-    setPedidos(pedidoService.listarPedidos())
+  async function cambiarEstado(id, estado) {
+    const pedidosAnteriores = pedidos;
+    setPedidos((prev) => prev.map((p) => (p.id === id ? { ...p, estado } : p)));
+
+    try {
+      const actualizado = await cambiarEstadoApi(id, estado);
+      setPedidos((prev) => prev.map((p) => (p.id === id ? { ...p, ...actualizado, estado } : p)));
+    } catch (e) {
+      setPedidos(pedidosAnteriores);
+      throw new Error(obtenerMensajeError(e));
+    }
   }
 
   return (
-    <PedidosContext.Provider value={{ pedidos, crear, cambiarEstado }}>
+    <PedidosContext.Provider value={{ pedidos, crear, cambiarEstado, recargar, cargado, error }}>
       {children}
     </PedidosContext.Provider>
   )

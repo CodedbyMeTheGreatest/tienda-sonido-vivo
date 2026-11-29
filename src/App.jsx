@@ -23,11 +23,12 @@ import AdminProductos from "./pages/AdminProductos"
 import AdminUsuarios from "./pages/AdminUsuarios"
 import NoEncontrado from "./pages/NoEncontrado"
 import RutaProtegida from "./routes/RutasProtegidas";
+import AdminPedidos from "./pages/AdminPedidos"
 
 function App() {
   return (
-    <PedidosProvider>
-      <SesionProvider>
+    <SesionProvider>
+      <PedidosProvider>
         <UsuariosProvider>
           <ProductosProvider>
             <CarritoProvider>
@@ -52,6 +53,7 @@ function App() {
                   <Route element={<RutaProtegida roles={['Administrador','Vendedor']} />}>
                     <Route path="/admin/" element={<InicioAdmin />} />
                     <Route path="/admin/productos" element={<AdminProductos />}></Route>
+                    <Route path="/admin/pedidos" element={<AdminPedidos />}></Route>
                   </Route>
                   <Route element={<RutaProtegida roles={['Administrador']} />}>
                     <Route path="/admin/usuarios" element={<AdminUsuarios />}></Route>
@@ -62,8 +64,8 @@ function App() {
             </CarritoProvider>
           </ProductosProvider>
         </UsuariosProvider>
-      </SesionProvider>
-    </PedidosProvider>
+      </PedidosProvider>
+    </SesionProvider>
   );
 }
 

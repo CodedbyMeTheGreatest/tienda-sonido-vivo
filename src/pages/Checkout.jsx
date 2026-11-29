@@ -10,6 +10,7 @@ import { useProductos } from "../context/ProductContext";
 import { useTituloPagina } from "../hooks/useTituloPagina";
 import { ENTREGA_DESPACHO, aLineasPedido } from "../utils/pedidos";
 import AvisoInicioSesion from "../components/molecules/AvisoInicioSesion";
+import { useRef, useState } from "react";
 
 export default function Checkout() {
     const navigate = useNavigate();
@@ -17,28 +18,35 @@ export default function Checkout() {
     const { usuario } = useSesion();
     const { crear } = usePedidos();
     const { recargar } = useProductos();
+    const [enviando, setEnviando] = useState(false);
+    const enviandoRef = useRef(false);
 
     useTituloPagina("Confirmar pedido");
 
-    function confirmar(valores) {
+    async function confirmar(valores) {
+        if(enviandoRef.current) return;
+        enviandoRef.current = true;
+        setEnviando(true);
         let pedido;
         try {
-            pedido = crear({
-                cliente: usuario,
+            const pedido = await crear({
                 items,
                 entrega: {
                     tipo: valores.tipoEntrega,
                     direccion: valores.tipoEntrega === ENTREGA_DESPACHO ? valores.direccion.trim() : "",
                 },
             });
+            vaciar();
+            recargar();
+            navigate(`/compra-exitosa/${pedido.id}`);
         } catch (error) {
-            navigate("/pago-fallido", { state: { motivo: error.message } });
+            recargar();
+            navigate("/compra-fallida", { state: { motivo: error.message } });
             return;
+        } finally {
+            enviandoRef.current = false;
+            setEnviando(false);
         }
-
-        recargar();
-        vaciar();
-        navigate(`/compra-exitosa/${pedido.id}`);
     }
 
     const { valores, errores, alCambiar, alEnviar } = useCheckout(usuario?.direccion ?? "", confirmar);

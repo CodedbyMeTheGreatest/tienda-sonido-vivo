@@ -29,7 +29,7 @@ export function CarritoProvider(props) {
           i.producto.codigo === producto.codigo ? { ...i, cantidad: nuevaCantidad } : i
         )
       }
-      return [...actual, { producto, cantidad: 1 }]
+      return [...actual, { producto, cantidad: nuevaCantidad }]
     })
   }
 
