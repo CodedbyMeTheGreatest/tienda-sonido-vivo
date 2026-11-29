@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import PlantillaPublica from "../components/templates/PlantillaPublica";
 import DetalleProducto from "../components/organisms/DetalleProducto";
 import { useCart } from "../context/CarritoContext";
@@ -7,6 +7,7 @@ import { useProductos } from "../context/ProductContext";
 import { useTituloPagina } from "../hooks/useTituloPagina";
 import imagen from "../assets/placeholder.png"
 import { Alert } from "react-bootstrap";
+import CatalogoProducto from "../components/organisms/CatalogoProducto";
 
 
 function Producto() {

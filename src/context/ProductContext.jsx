@@ -4,7 +4,6 @@ import {
   actualizarStockApi, eliminarProductoApi
 } from '../services/productoApiService'
 import { obtenerMensajeError } from '../services/authService'
-import * as productoService from '../services/productoService'
 
 const ProductosContext = createContext(null)
 
