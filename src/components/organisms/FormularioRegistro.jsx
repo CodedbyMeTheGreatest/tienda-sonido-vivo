@@ -1,6 +1,7 @@
 import CampoFormulario from "../molecules/CampoFormulario";
 import Boton from "../atoms/Boton";
 import { listarRegionesApi, listarComunasApi } from '../../services/ubicacionApiService'
+import { useEffect, useState } from "react";
 
 function FormularioRegistro(props) {
     const { valores, errores, mensajeConfirmacion } = props;
@@ -44,7 +45,7 @@ function FormularioRegistro(props) {
                 <CampoFormulario etiqueta="Confirmar contraseña" tipo="password" {...campo("confirmarContrasenia")} />
                 <CampoFormulario
                     etiqueta="Región"
-                    opciones={Regiones.map((r) => r.nombre)}
+                    opciones={regiones.map((r) => r.nombre)}
                     {...campo("region")}
                 />
                 <CampoFormulario
