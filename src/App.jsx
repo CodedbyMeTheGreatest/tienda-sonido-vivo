@@ -2,6 +2,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import './App.css'
 import Login from './pages/Login'
+import AdminReportes from "./pages/AdminReportes"
 import Catalogo from "./pages/Catalogo";
 import Blog from "./pages/Blog";
 import Inicio from "./pages/Inicio";
@@ -59,7 +60,13 @@ function App() {
                     <Route path="/admin/usuarios" element={<AdminUsuarios />}></Route>
                   </Route>
                   <Route path="*" element={<NoEncontrado />} />
+                  <Route element={<RutaProtegida roles={['Administrador']} />}>
+                    <Route path="/admin/usuarios" element={<AdminUsuarios />}></Route>
+                    <Route path="/admin/reportes" element={<AdminReportes />}></Route>
+                  </Route>
                 </Routes>
+                
+                
               </BrowserRouter>
             </CarritoProvider>
           </ProductosProvider>
