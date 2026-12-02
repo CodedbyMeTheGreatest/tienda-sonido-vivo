@@ -10,6 +10,11 @@ export async function iniciarSesionApi(dto) {
   return respuesta.data // { mensaje, token, usuario: { id, nombre, tipo } }
 }
 
+export async function obtenerSesionActualApi() {
+  const { data } = await api.get('/auth/me')
+  return data 
+}
+
 export function obtenerMensajeError(error) {
   if (error.response) {
     const datos = error.response.data

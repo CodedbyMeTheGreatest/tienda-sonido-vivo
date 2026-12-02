@@ -1,5 +1,5 @@
-import { createContext, useContext, useState } from 'react'
-import { iniciarSesionApi, obtenerMensajeError } from '../services/authService'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { iniciarSesionApi, obtenerMensajeError, obtenerSesionActualApi } from '../services/authService'
 import { loginRequestDto, sesionDesdeRespuesta } from '../dto/auth.dto'
 import { TOKEN_KEY } from '../services/api'
 
@@ -16,29 +16,76 @@ function leerSesion() {
 
 export function SesionProvider({ children }) {
   const [usuario, setUsuario] = useState(leerSesion)
+  const [verificandoSesion, setVerificandoSesion] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
+
+  function limpiarAlmacenamiento() {
+    localStorage.removeItem(SESION_KEY)
+    localStorage.removeItem(TOKEN_KEY)
+  }
+
+  useEffect(() => {
+    let activo = true
+    const token = localStorage.getItem(TOKEN_KEY)
+
+    if (!token) {
+      limpiarAlmacenamiento()
+      setVerificandoSesion(false)
+      return
+    }
+
+    setVerificandoSesion(true)
+    obtenerSesionActualApi()
+      .then((data) => {
+        if (!activo) return
+        const datosUsuario = data?.usuario ?? data
+        const usuarioActualizado = {
+          ...leerSesion(),
+          ...datosUsuario,
+          correo: (datosUsuario?.email || datosUsuario?.correo || '').trim().toLowerCase(),
+        }
+        localStorage.setItem(SESION_KEY, JSON.stringify(usuarioActualizado))
+        setUsuario(usuarioActualizado)
+      })
+      .catch(() => {
+        if (!activo) return
+        limpiarAlmacenamiento()
+      })
+      .finally(() => {
+        if (activo) setVerificandoSesion(false)
+      })
+
+    return () => {
+      activo = false
+    }
+  }, [])
 
   async function iniciarSesion(correo, contrasena) {
-    try{
+    try {
       const respuesta = await iniciarSesionApi(loginRequestDto(correo, contrasena))
       const sesion = sesionDesdeRespuesta(respuesta)
-      const usuarioSesion = {...sesion.usuario, correo:correo.trim().toLowerCase()}
+      const usuarioSesion = { ...sesion.usuario, correo: correo.trim().toLowerCase() }
 
       localStorage.setItem(TOKEN_KEY, sesion.token)
       localStorage.setItem(SESION_KEY, JSON.stringify(usuarioSesion))
       setUsuario(usuarioSesion)
       return true
-    }catch(e){
-      if(e.response && e.response.status === 401) return false
+    } catch (e) {
+      if (e.response && e.response.status === 401) return false
       throw new Error(obtenerMensajeError(e))
     }
   }
 
   function cerrarSesion() {
-    localStorage.removeItem(SESION_KEY)
-    localStorage.removeItem(TOKEN_KEY)
-    setUsuario(null)
+    limpiarAlmacenamiento()
   }
 
+  if(verificandoSesion) {
+    return (
+      <div className="verificando-sesion" role="status" aria-live="polite">
+        Verificando sesión...
+      </div>
+    )
+  }
   return (
     <SesionContext.Provider value={{ usuario, iniciarSesion, cerrarSesion }}>
       {children}
