@@ -7,7 +7,7 @@ export async function registrarUsuario(dto) {
 
 export async function iniciarSesionApi(dto) {
   const respuesta = await api.post('/auth/login', dto)
-  return respuesta.data // { mensaje, token, usuario: { id, nombre, tipo } }
+  return respuesta.data
 }
 
 export async function obtenerSesionActualApi() {
@@ -25,4 +25,8 @@ export function obtenerMensajeError(error) {
   if (error.request) return 'No fue posible contactar la API. Revisa la conexión y su dirección.'
   return error.message || 'Ocurrió un error inesperado.'
 
+}
+
+export async function cerrarSesionApi() {
+  await api.post('/auth/logout')
 }

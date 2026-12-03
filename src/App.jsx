@@ -25,6 +25,7 @@ import AdminUsuarios from "./pages/AdminUsuarios"
 import NoEncontrado from "./pages/NoEncontrado"
 import RutaProtegida from "./routes/RutasProtegidas";
 import AdminPedidos from "./pages/AdminPedidos"
+import Perfil from "./pages/Perfil";
 
 function App() {
   return (
@@ -50,6 +51,7 @@ function App() {
                     <Route path="/compra-exitosa/:id" element={<CompraExitosa />} />
                     <Route path="/compra-fallida" element={<CompraFallida />} />
                     <Route path="/mis-pedidos" element={<MisPedidos />} />
+                    <Route path="/perfil" element={<Perfil />} />
                   </Route>
                   <Route element={<RutaProtegida roles={['Administrador','Vendedor']} />}>
                     <Route path="/admin/" element={<InicioAdmin />} />

@@ -5,7 +5,8 @@ export function registroRequestDto(v) {
     apellidos: v.apellidos.trim(),
     email: v.correo.trim().toLowerCase(),
     password: v.contrasenia,
-    direccion: v.direccion.trim()
+    direccion: v.direccion?.trim() || null,
+    comunaId: v.comuna ? Number(v.comuna) : null
   }
 }
 

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { iniciarSesionApi, obtenerMensajeError, obtenerSesionActualApi } from '../services/authService'
+import { iniciarSesionApi, obtenerMensajeError, obtenerSesionActualApi, cerrarSesionApi } from '../services/authService'
 import { loginRequestDto, sesionDesdeRespuesta } from '../dto/auth.dto'
 import { TOKEN_KEY } from '../services/api'
 
@@ -21,6 +21,7 @@ export function SesionProvider({ children }) {
   function limpiarAlmacenamiento() {
     localStorage.removeItem(SESION_KEY)
     localStorage.removeItem(TOKEN_KEY)
+    setUsuario(null)
   }
 
   useEffect(() => {
@@ -75,8 +76,19 @@ export function SesionProvider({ children }) {
     }
   }
 
-  function cerrarSesion() {
+  async function cerrarSesion() {
+    try {
+      await cerrarSesionApi()
+    } catch {
+      
+    }
     limpiarAlmacenamiento()
+  }
+
+  function actualizarSesion(cambios) {
+    const nuevo = { ...usuario, ...cambios }
+    localStorage.setItem(SESION_KEY, JSON.stringify(nuevo))
+    setUsuario(nuevo)
   }
 
   if(verificandoSesion) {
@@ -87,7 +99,7 @@ export function SesionProvider({ children }) {
     )
   }
   return (
-    <SesionContext.Provider value={{ usuario, iniciarSesion, cerrarSesion }}>
+    <SesionContext.Provider value={{ usuario, iniciarSesion, cerrarSesion, actualizarSesion }}>
       {children}
     </SesionContext.Provider>
   )

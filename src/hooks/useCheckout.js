@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { esCampoVacio, esTextoValido } from '../utils/validaciones'
 import { ENTREGA_DESPACHO } from '../utils/pedidos'
 
 export default function useCheckout(direccionInicial, alConfirmar) {
   const [valores, setValores] = useState({ tipoEntrega: ENTREGA_DESPACHO, direccion: direccionInicial })
   const [errores, setErrores] = useState({})
+
+  useEffect(() => {
+    setValores((prev) => (prev.direccion ? prev : { ...prev, direccion: direccionInicial }))
+  }, [direccionInicial])
 
   const alCambiar = (e) => {
     const { id, value } = e.target

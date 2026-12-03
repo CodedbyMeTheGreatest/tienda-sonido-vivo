@@ -31,3 +31,24 @@ export function crearUsuarioDto(v) {
     tipo: v.rol
   }
 }
+
+export function perfilDesdeApi(p) {
+  return {
+    ...usuarioDesdeApi(p),
+    direccion: p.direccion ?? '',
+    telefono: p.telefono ?? '',
+    comunaId: p.comuna_id ?? '',
+  }
+}
+
+export function actualizarPerfilDto(v) {
+  return {
+    nombre: v.nombres.trim(),
+    apellidos: v.apellidos.trim(),
+    email: v.correo.trim().toLowerCase(),
+    fechaNacimiento: v.fechaNacimiento || null,
+    direccion: v.direccion?.trim() || null,
+    telefono: v.telefono?.trim() || null,
+    comunaId: v.comunaId ? Number(v.comunaId) : null,
+  }
+}

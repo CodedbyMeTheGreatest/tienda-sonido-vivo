@@ -62,6 +62,7 @@ function Navbar() {
                 alHacerClick={cerrarMenu}
               />
             )}
+            <EnlaceNav to="/perfil" texto="Mi perfil" alHacerClick={cerrarMenu} />
             <span className="saludo-usuario">Hola, {usuario.nombres}</span>
             <EnlaceNav
               to="/"

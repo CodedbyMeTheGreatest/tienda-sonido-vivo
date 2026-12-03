@@ -10,7 +10,8 @@ import { useProductos } from "../context/ProductContext";
 import { useTituloPagina } from "../hooks/useTituloPagina";
 import { ENTREGA_DESPACHO, aLineasPedido } from "../utils/pedidos";
 import AvisoInicioSesion from "../components/molecules/AvisoInicioSesion";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { obtenerPerfilApi } from "../services/usuarioApiService";
 
 export default function Checkout() {
     const navigate = useNavigate();
@@ -49,7 +50,20 @@ export default function Checkout() {
         }
     }
 
-    const { valores, errores, alCambiar, alEnviar } = useCheckout(usuario?.direccion ?? "", confirmar);
+    const [direccionPerfil, setDireccionPerfil] = useState("");
+
+    useEffect(() => {
+        if (!usuario) return;
+        let activo = true;
+        obtenerPerfilApi()
+            .then((p) => { if (activo) setDireccionPerfil(p.direccion || ""); })
+            .catch(() => {});
+        return () => { activo = false; };
+    }, [usuario]);
+
+    const { valores, errores, alCambiar, alEnviar } = useCheckout(direccionPerfil || usuario?.direccion || "", confirmar);
+
+    
 
     if (!usuario) {
     return (
