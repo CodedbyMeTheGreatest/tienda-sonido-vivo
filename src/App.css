@@ -935,6 +935,44 @@ textarea.campo {
     color: white;
 }
 
+.btn-estado {
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.btn-estado:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.btn-estado:disabled {
+  cursor: default;
+}
+
+.btn-estado-amber {
+  background-color: #f59e0b;
+  color: #1f2937;
+}
+
+.btn-estado-blue {
+  background-color: #3b82f6;
+  color: #ffffff;
+}
+
+.btn-estado-green {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.btn-estado-red {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
 
 /*Admin Productos*/
 
