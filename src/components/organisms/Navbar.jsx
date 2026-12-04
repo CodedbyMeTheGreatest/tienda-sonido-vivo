@@ -10,7 +10,8 @@ const ENLACES = [
   { texto: "Página Principal", to: "/" },
   { texto: "Catálogo", to: "/catalogo" },
   { texto: "Blogs", to: "/blog" },
-  { texto: "Mis pedidos", to: "/mis-pedidos" }
+  { texto: "Mis pedidos", to: "/mis-pedidos" },
+  {texto: "Ubicación", to: "/ubicacion"}
 ];
 
 const ENLACES_INVITADO = [

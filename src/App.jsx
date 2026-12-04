@@ -26,6 +26,7 @@ import NoEncontrado from "./pages/NoEncontrado"
 import RutaProtegida from "./routes/RutasProtegidas";
 import AdminPedidos from "./pages/AdminPedidos"
 import Perfil from "./pages/Perfil";
+import Ubicacion from "./pages/Ubicacion";
 
 function App() {
   return (
@@ -46,6 +47,7 @@ function App() {
                   <Route path="/buscar/:texto" element={<Catalogo />} />
                   <Route path="/producto/:codigo" element={<Producto />}></Route>
                   <Route path="/carrito" element={<Carrito />} />
+                  <Route path="/ubicacion" element={<Ubicacion />} />
                   <Route element={<RutaProtegida />}>
                     <Route path="/checkout" element={<Checkout />} />
                     <Route path="/compra-exitosa/:id" element={<CompraExitosa />} />

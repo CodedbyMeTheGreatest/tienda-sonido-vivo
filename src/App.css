@@ -1568,3 +1568,55 @@ select.campo {
     background-color: #d32f2f;
     color: #ffffff;
 }
+
+.ubicacion {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.mapa-contenedor {
+  height: 320px;
+  width: 100%;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.mapa-lista {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.mapa-punto {
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 0.5rem;
+}
+
+.mapa-etiqueta {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 1rem;
+  border: 1px solid currentColor;
+}
+
+.mapa-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .mapa-contenedor { height: 420px; }
+  .mapa-lista { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1280px) {
+  .mapa-contenedor { height: 520px; }
+  .mapa-lista { grid-template-columns: repeat(3, 1fr); }
+}
