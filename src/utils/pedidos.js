@@ -1,6 +1,39 @@
-export const ESTADOS_PEDIDO = ['En preparación', 'Despachado', 'Entregado']
 export const ENTREGAS = ['Despacho a domicilio', 'Retiro en tienda']
 export const ENTREGA_DESPACHO = ENTREGAS[0]
+
+export const META_ESTADOS = {
+  'En preparación': {
+    color: 'amber',
+    siguienteAdmin: 'Despachado',
+    textoBotonAdmin: 'Marcar como Despachado',
+    puedeCancelarCliente: true
+  },
+  'Despachado': {
+    color: 'blue',
+    siguienteAdmin: 'Entregado',
+    textoBotonAdmin: 'Marcar como Entregado',
+    puedeCancelarCliente: false
+  },
+  'Entregado': {
+    color: 'green',
+    siguienteAdmin: null,
+    textoBotonAdmin: 'Entregado',
+    puedeCancelarCliente: false
+  },
+  'Cancelado': {
+    color: 'red',
+    siguienteAdmin: null,
+    textoBotonAdmin: 'Cancelado',
+    puedeCancelarCliente: false
+  }
+};
+export const ESTADOS_PEDIDO = Object.keys(META_ESTADOS);
+
+export function puedeCancelarPedido(pedido, usuario) {
+  if (!pedido || !usuario) return false;
+  const meta = META_ESTADOS[pedido.estado];
+  return Boolean(meta?.puedeCancelarCliente) && pedido.usuarioId === usuario.id;
+}
 
 export function limitarCantidad(cantidad, stock) {
   return Math.max(0, Math.min(cantidad, stock))
