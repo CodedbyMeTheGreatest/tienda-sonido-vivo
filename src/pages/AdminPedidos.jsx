@@ -3,6 +3,7 @@ import { Alert, Form, Modal, Table } from "react-bootstrap";
 import PlantillaAdmin from "../components/templates/PlantillaAdmin";
 import ResumenCompra from "../components/organisms/ResumenCompra";
 import EstadoPedido from "../components/molecules/EstadoPedido";
+import BotonAvanzarEstado from "../components/molecules/BotonAvanzarEstado";
 import Boton from "../components/atoms/Boton";
 import Precio from "../components/atoms/Precio";
 import { usePedidos } from "../context/PedidoContext";
@@ -99,17 +100,11 @@ function AdminPedidos() {
                                     </td>
                                     <td><Precio precio={p.total} /></td>
                                     <td>
-                                        <Form.Select
-                                            size="sm"
-                                            aria-label={`Estado del pedido ${p.numero}`}
-                                            value={p.estado}
-                                            disabled={actualizandoId === p.id}
-                                            onChange={(e) => handleEstado(p, e.target.value)}
-                                        >
-                                            {ESTADOS_PEDIDO.map((estado) => (
-                                                <option key={estado} value={estado}>{estado}</option>
-                                            ))}
-                                        </Form.Select>
+                                        <BotonAvanzarEstado
+                                            estado={p.estado}
+                                            cargando={actualizandoId === p.id}
+                                            alAvanzar={(siguienteEstado) => handleEstado(p, siguienteEstado)}
+                                        />
                                     </td>
                                     <td>
                                         <div className="acciones-tabla">

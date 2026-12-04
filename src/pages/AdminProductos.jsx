@@ -64,7 +64,7 @@ function AdminProductos() {
     try {
       if (productoAEditar) await actualizar(productoAEditar.id, datosProducto);
       else await crear(datosProducto);
-      
+
       handleCerrarModal();
     } catch (e) {
       setErrorGlobal(e.message);
@@ -72,19 +72,19 @@ function AdminProductos() {
   };
 
   const handleConfirmarEliminar = async () => {
-    if(!productoAEliminar) return;
-    try{
+    if (!productoAEliminar) return;
+    try {
       await eliminar(productoAEliminar.id);
       setErrorAccion("");
-    }catch(e){
+    } catch (e) {
       setErrorAccion(e.message);
     }
     setProductoAEliminar(null);
   };
 
-    const handleCerrarStock = () => {
-      setProductoStock(null);
-      setErrorGlobal("");
+  const handleCerrarStock = () => {
+    setProductoStock(null);
+    setErrorGlobal("");
   };
 
   const handleGuardarStock = async (stock) => {
@@ -122,12 +122,12 @@ function AdminProductos() {
       {cargando && productos.length === 0
         ? <p>Cargando productos...</p>
         : <TablaProductos
-            productos={productos}
-            soloStock={!esAdmin}
-            onEditar={esAdmin ? handleAbrirEditar : handleAbrirStock}
-            onEliminar={esAdmin ? (p) => setProductoAEliminar(p) : null}
+          productos={productos}
+          soloStock={!esAdmin}
+          onEditar={esAdmin ? handleAbrirEditar : handleAbrirStock}
+          onEliminar={esAdmin ? (p) => setProductoAEliminar(p) : null}
         />}
-        
+
 
       {esAdmin && (
         <ModalFormularioProducto
@@ -144,11 +144,17 @@ function AdminProductos() {
       />
 
       <ModalConfirmacion
-        show={Boolean(productoAEliminar)}
-        onHide={() => setProductoAEliminar(null)}
-        onConfirmar={handleConfirmarEliminar}
-        codigoProducto={productoAEliminar?.codigoProducto}
-      />
+        show={Boolean(codigoAEliminar)}
+        onHide={() => setCodigoAEliminar(null)}
+        onConfirmar={confirmarEliminarProducto}
+        titulo="Confirmar Eliminación"
+        textoConfirmar="Sí, eliminar"
+        textoCargando="Eliminando..."
+        cargando={eliminando}
+        size="sm"
+      >
+        ¿Estás seguro de que deseas eliminar el producto <strong>{codigoAEliminar}</strong>?
+      </ModalConfirmacion>
     </PlantillaAdmin>
   );
 }

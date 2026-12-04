@@ -2,7 +2,7 @@ import { useState } from "react";
 import PlantillaAdmin from "../components/templates/PlantillaAdmin";
 import TablaUsuarios from "../components/organisms/TablaUsuarios";
 import ModalFormularioUsuario from "../components/organisms/ModalFormularioUsuario";
-import ModalConfirmacionUsuario from "../components/organisms/ModalConfirmacionUsuario";
+import ModalConfirmacion from "../components/organisms/ModalConfirmacion";
 import Boton from "../components/atoms/Boton";
 import { useUsuarios } from "../context/UsuarioContext";
 import { useTituloPagina } from "../hooks/useTituloPagina";
@@ -13,7 +13,7 @@ function AdminUsuarios() {
     useTituloPagina("Administración de Usuarios");
 
     const { usuarios, cargando, error, recargar, actualizar, desactivar, activar, crear } = useUsuarios()
-    useEffect(() => {recargar()}, [recargar]);
+    useEffect(() => { recargar() }, [recargar]);
 
     const [mostrarModalForm, setMostrarModalForm] = useState(false);
     const [usuarioAEditar, setUsuarioAEditar] = useState(null);
@@ -42,20 +42,20 @@ function AdminUsuarios() {
 
     const handleGuardar = async (datosUsuario) => {
         try {
-            if(usuarioAEditar) await actualizar(usuarioAEditar.id, datosUsuario)
+            if (usuarioAEditar) await actualizar(usuarioAEditar.id, datosUsuario)
             else await crear(datosUsuario)
             handleCerrarModal();
-        }catch(e){
+        } catch (e) {
             setErrorGlobal(e.message);
         }
     }
 
     const handleConfirmarEliminar = async () => {
         if (!usuarioAEliminar) return
-        try{
+        try {
             await desactivar(usuarioAEliminar.id)
             setErrorAccion("");
-        }catch(e){
+        } catch (e) {
             setErrorAccion(e.message);
         }
         setUsuarioAEliminar(null);
@@ -84,11 +84,11 @@ function AdminUsuarios() {
 
             {cargando && usuarios.length === 0
                 ? <p>Cargando usuarios...</p>
-                : <TablaUsuarios 
-                usuarios={usuarios} 
-                onEditar={handleAbrirEditar} 
-                onEliminar={(u) => setUsuarioAEliminar(u)}
-                onActivar={handleActivar} />}
+                : <TablaUsuarios
+                    usuarios={usuarios}
+                    onEditar={handleAbrirEditar}
+                    onEliminar={(u) => setUsuarioAEliminar(u)}
+                    onActivar={handleActivar} />}
 
             <ModalFormularioUsuario
                 show={mostrarModalForm}
@@ -98,12 +98,23 @@ function AdminUsuarios() {
                 errorGlobal={errorGlobal}
             />
 
-            <ModalConfirmacionUsuario
+            <ModalConfirmacion
                 show={Boolean(usuarioAEliminar)}
                 onHide={() => setUsuarioAEliminar(null)}
-                onConfirmar={handleConfirmarEliminar}
-                usuario={usuarioAEliminar}
-            />
+                onConfirmar={confirmarEliminarUsuario}
+                titulo="Eliminar usuario"
+                textoConfirmar="Eliminar"
+                textoCargando="Eliminando..."
+                cargando={eliminando}
+            >
+                {usuarioAEliminar && (
+                    <p>
+                        ¿Seguro que deseas eliminar a{" "}
+                        <strong>{usuarioAEliminar.nombres} {usuarioAEliminar.apellidos}</strong>{" "}
+                        (RUN {usuarioAEliminar.run})? Esta acción no se puede deshacer.
+                    </p>
+                )}
+            </ModalConfirmacion>
         </PlantillaAdmin>
     );
 }

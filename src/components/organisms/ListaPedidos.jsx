@@ -14,7 +14,7 @@ function ListaPedidos(props) {
     return (
         <ul className="carrito-lista">
             {props.pedidos.map((p) => (
-                <TarjetaPedido key={p.id} pedido={p} />
+                <TarjetaPedido key={p.id} pedido={p} cancelando={props.cancelandoId === p.id} alCancelar={props.alCancelar} />
             ))}
         </ul>
     );

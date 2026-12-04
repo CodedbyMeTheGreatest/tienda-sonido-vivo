@@ -18,7 +18,7 @@ export default function Checkout() {
     const { items, totalPrecio, vaciar } = useCart();
     const { usuario } = useSesion();
     const { crear } = usePedidos();
-    const { recargar } = useProductos();
+    const { recargarProducto } = useProductos();
     const [enviando, setEnviando] = useState(false);
     const enviandoRef = useRef(false);
 
@@ -38,10 +38,10 @@ export default function Checkout() {
                 },
             });
             vaciar();
-            recargar();
+            recargarProducto();
             navigate(`/compra-exitosa/${pedido.id}`);
         } catch (error) {
-            recargar();
+            recargarProducto();
             navigate("/compra-fallida", { state: { motivo: error.message } });
             return;
         } finally {

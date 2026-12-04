@@ -13,7 +13,7 @@ export function ProductosProvider({ children }) {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
 
-  const recargar = useCallback(async () => {
+  const recargarProducto = useCallback(async () => {
     setError('')
     try {
       setProductos(await listarProductosApi())
@@ -25,12 +25,12 @@ export function ProductosProvider({ children }) {
     }
   }, [])
 
-  useEffect(() => { recargar() }, [recargar])
+  useEffect(() => { recargarProducto() }, [recargarProducto])
 
   async function ejecutar(operacion) {
     try { await operacion() }
     catch (e) { throw new Error(obtenerMensajeError(e)) }
-    await recargar()
+    await recargarProducto()
   }
 
   const crear = (datos) => ejecutar(() => crearProductoApi(datos))
@@ -40,7 +40,7 @@ export function ProductosProvider({ children }) {
 
 
   return (
-    <ProductosContext.Provider value={{ productos, cargando, error, crear, actualizar, eliminar, recargar, actualizarStock }}>
+    <ProductosContext.Provider value={{ productos, cargando, error, crear, actualizar, eliminar, recargarProducto, actualizarStock }}>
       {children}
     </ProductosContext.Provider>
   )

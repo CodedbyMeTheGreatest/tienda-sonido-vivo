@@ -20,3 +20,7 @@ export async function cambiarEstadoApi(id, estado) {
   const r = await api.patch(`/pedidos/${id}/estado`, { estado })
   return pedidoDesdeApi(r.data)
 }
+
+export async function cancelarPedidoApi(id) {
+  return await api.patch(`/pedidos/${id}/cancelar`, {estado: "Cancelado"});
+}
