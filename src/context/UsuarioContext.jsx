@@ -5,7 +5,6 @@ import { listarUsuariosApi, crearUsuarioApi, actualizarUsuarioApi, desactivarUsu
 const UsuariosContext = createContext(null)
 
 export function UsuariosProvider({ children }) {
-
   const [usuarios, setUsuarios] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -22,33 +21,19 @@ export function UsuariosProvider({ children }) {
     }
   }, [])
 
-  async function crear(datos) {
-    try { await crearUsuarioApi(datos) }
-    catch (e) { throw new Error(obtenerMensajeError(e)) }
-    await recargar()
-  }
-
-
-  async function actualizar(id, cambios) {
-    try {
-      await actualizarUsuarioApi(id, cambios)
-    }catch(e) {throw new Error(obtenerMensajeError(e))}
-    await recargar()
-  }
-
-  async function desactivar(id) {
+  async function mutar(operacion) {
     try{
-      await desactivarUsuarioApi(id)
-    }catch(e) {throw new Error(obtenerMensajeError(e))}
+      await operacion()
+    }catch(e){
+      throw new Error(obtenerMensajeError(e))
+    }
     await recargar()
   }
 
-  async function activar(id) {
-    try{
-      await activarUsuarioApi(id)
-    }catch(e) {throw new Error(obtenerMensajeError(e))}
-    await recargar()
-  }
+  const crear = (datos) => mutar(() => crearUsuarioApi(datos))
+  const actualizar = (id, cambios) => mutar(() => actualizarUsuarioApi(id, cambios))
+  const desactivar = (id) => mutar(() => desactivarUsuarioApi(id))
+  const activar = (id) => mutar(() => activarUsuarioApi(id))
   
   return (
     <UsuariosContext.Provider value={{ usuarios, cargando, error, recargar, actualizar, desactivar, activar, crear }}>

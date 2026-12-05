@@ -1,23 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { iniciarSesionApi, obtenerMensajeError, obtenerSesionActualApi, cerrarSesionApi } from '../services/authService'
 import { loginRequestDto } from '../dto/auth.dto'
+import { usuarioDesdeApi } from '../dto/usuario.dto'
 
 const SesionContext = createContext(null)
-
-function normalizarUsuario(datos) {
-  if (!datos) return null
-  const u = datos?.usuario ?? datos
-  const rolDetectado = u?.rol ?? u?.tipo ?? ''
-  const nombreDetectado = u?.nombres ?? u?.nombre ?? ''
-  return {
-    ...u,
-    rol: rolDetectado,
-    tipo: rolDetectado,
-    nombres: nombreDetectado,
-    nombre: nombreDetectado,
-    correo: (u?.email || u?.correo || '').trim().toLowerCase(),
-  }
-}
 
 export function SesionProvider({ children }) {
   const [usuario, setUsuario] = useState(null)
@@ -28,11 +14,11 @@ export function SesionProvider({ children }) {
 
     obtenerSesionActualApi()
       .then((data) => {
-        if (!activo) return
-        setUsuario(normalizarUsuario(data))
+        if (activo) return
+        setUsuario(usuarioDesdeApi(data))
       })
       .catch(() => {
-        if (!activo) return
+        if (activo) return
         setUsuario(null)
       })
       .finally(() => {
@@ -47,11 +33,11 @@ export function SesionProvider({ children }) {
   async function iniciarSesion(correo, contrasena) {
     try {
       const respuesta = await iniciarSesionApi(loginRequestDto(correo, contrasena))
-      const usuarioSesion = normalizarUsuario(respuesta)
-      setUsuario({ ...usuarioSesion, correo: correo.trim().toLowerCase() })
+      const usuarioSesion = usuarioDesdeApi(respuesta)
+      setUsuario({ ...usuarioSesion, correo: usuarioSesion.correo || correo.trim().toLowerCase(),})
       return true
     } catch (e) {
-      if (e.response && e.response.status === 401) return false
+      if (e.response?.status === 401) return false
       throw new Error(obtenerMensajeError(e))
     }
   }
