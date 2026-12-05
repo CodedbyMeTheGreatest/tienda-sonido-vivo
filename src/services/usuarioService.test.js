@@ -6,7 +6,7 @@ import {
   actualizarUsuario,
   eliminarUsuario,
   autenticarUsuario,
-} from './usuarioService.js'
+} from './usuarioServiceApi.js'
 
 
 vi.mock('../data/Usuarios.json', () => ({
@@ -26,7 +26,7 @@ vi.mock('../data/Usuarios.json', () => ({
   ],
 }))
 
-describe('usuarioService', () => {
+describe('usuarioServiceApi', () => {
   beforeEach(() => {
     localStorage.clear()
   })

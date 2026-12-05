@@ -18,6 +18,7 @@ function AdminUsuarios() {
     const [mostrarModalForm, setMostrarModalForm] = useState(false);
     const [usuarioAEditar, setUsuarioAEditar] = useState(null);
     const [usuarioAEliminar, setUsuarioAEliminar] = useState(null);
+    const [eliminando, setEliminando] = useState(false);
     const [errorGlobal, setErrorGlobal] = useState("");
     const [errorAccion, setErrorAccion] = useState("");
 
@@ -50,15 +51,18 @@ function AdminUsuarios() {
         }
     }
 
-    const handleConfirmarEliminar = async () => {
-        if (!usuarioAEliminar) return
+    const confirmarEliminarUsuario = async () => {
+        if (!usuarioAEliminar) return;
+        setEliminando(true);
         try {
-            await desactivar(usuarioAEliminar.id)
+            await desactivar(usuarioAEliminar.id);
             setErrorAccion("");
+            setUsuarioAEliminar(null);
         } catch (e) {
             setErrorAccion(e.message);
+        } finally {
+            setEliminando(false);
         }
-        setUsuarioAEliminar(null);
     };
 
     const handleActivar = async (u) => {

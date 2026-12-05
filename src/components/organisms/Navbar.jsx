@@ -11,7 +11,7 @@ const ENLACES = [
   { texto: "Catálogo", to: "/catalogo" },
   { texto: "Blogs", to: "/blog" },
   { texto: "Mis pedidos", to: "/mis-pedidos" },
-  {texto: "Ubicación", to: "/ubicacion"}
+  { texto: "Ubicación", to: "/ubicacion" }
 ];
 
 const ENLACES_INVITADO = [
@@ -35,7 +35,8 @@ function Navbar() {
 
   const claseNav = menuAbierto ? "nav-principal activo" : "nav-principal";
 
-  const esAdmin = Boolean(usuario && usuario.rol && usuario.rol.toLowerCase().includes("admin")|| usuario && usuario.rol && usuario.rol.toLowerCase().includes("vendedor"))
+  const rol = (usuario?.rol || usuario?.tipo || "").toLowerCase();
+  const esAdmin = rol.includes("admin") || rol.includes("vendedor");
   return (
     <header className="header">
       <LogoMarca
