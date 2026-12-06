@@ -35,8 +35,7 @@ function Navbar() {
 
   const claseNav = menuAbierto ? "nav-principal activo" : "nav-principal";
 
-  const rol = (usuario?.rol || usuario?.tipo || "").toLowerCase();
-  const esAdmin = rol.includes("admin") || rol.includes("vendedor");
+  const esAdmin = ['Administrador', 'Vendedor'].includes(usuario?.rol);
   return (
     <header className="header">
       <LogoMarca

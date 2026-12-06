@@ -55,22 +55,19 @@ function App() {
                     <Route path="/mis-pedidos" element={<MisPedidos />} />
                     <Route path="/perfil" element={<Perfil />} />
                   </Route>
-                  <Route element={<RutaProtegida roles={['Administrador','Vendedor']} />}>
+                  <Route element={<RutaProtegida roles={['Administrador', 'Vendedor']} />}>
                     <Route path="/admin/" element={<InicioAdmin />} />
-                    <Route path="/admin/productos" element={<AdminProductos />}></Route>
-                    <Route path="/admin/pedidos" element={<AdminPedidos />}></Route>
+                    <Route path="/admin/productos" element={<AdminProductos />} />
+                    <Route path="/admin/pedidos" element={<AdminPedidos />} />
                   </Route>
                   <Route element={<RutaProtegida roles={['Administrador']} />}>
-                    <Route path="/admin/usuarios" element={<AdminUsuarios />}></Route>
+                    <Route path="/admin/usuarios" element={<AdminUsuarios />} />
+                    <Route path="/admin/reportes" element={<AdminReportes />} />
                   </Route>
                   <Route path="*" element={<NoEncontrado />} />
-                  <Route element={<RutaProtegida roles={['Administrador']} />}>
-                    <Route path="/admin/usuarios" element={<AdminUsuarios />}></Route>
-                    <Route path="/admin/reportes" element={<AdminReportes />}></Route>
-                  </Route>
                 </Routes>
-                
-                
+
+
               </BrowserRouter>
             </CarritoProvider>
           </ProductosProvider>

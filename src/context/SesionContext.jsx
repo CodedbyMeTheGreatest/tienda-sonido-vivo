@@ -14,11 +14,11 @@ export function SesionProvider({ children }) {
 
     obtenerSesionActualApi()
       .then((data) => {
-        if (activo) return
+        if (!activo) return
         setUsuario(usuarioDesdeApi(data))
       })
       .catch(() => {
-        if (activo) return
+        if (!activo) return
         setUsuario(null)
       })
       .finally(() => {

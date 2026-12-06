@@ -1,46 +1,30 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Alert } from "react-bootstrap";
 import PlantillaAdmin from "../components/templates/PlantillaAdmin";
 import TablaProductos from "../components/organisms/TablaProductos";
 import Boton from "../components/atoms/Boton";
+import ModalConfirmacion from "../components/organisms/ModalConfirmacion";
+import ModalFormularioProducto from "../components/organisms/ModalFormularioProducto";
+import ModalStockProducto from "../components/organisms/ModalStockProducto";
 import { useProductos } from "../context/ProductContext";
 import { useSesion } from "../context/SesionContext";
 import { useTituloPagina } from "../hooks/useTituloPagina";
-import ModalConfirmacion from "../components/organisms/ModalConfirmacion";
-import ModalFormularioProducto from "../components/organisms/ModalFormularioProducto";
-import { Alert } from "react-bootstrap";
-import ModalStockProducto from "../components/organisms/ModalStockProducto";
 
 function AdminProductos() {
   useTituloPagina("Administración de Productos");
 
   const { usuario } = useSesion();
-  const navigate = useNavigate();
   const { productos, cargando, error, crear, actualizar, actualizarStock, eliminar } = useProductos();
 
-  const [mostrarModalForm, setMostrarModalForm] = useState(false); const [productoAEditar, setProductoAEditar] = useState(null);
-  const [productoAEliminar, setProductoAEliminar] = useState(null)
+  const [mostrarModalForm, setMostrarModalForm] = useState(false);
+  const [productoAEditar, setProductoAEditar] = useState(null);
+  const [productoAEliminar, setProductoAEliminar] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
+  const [productoStock, setProductoStock] = useState(null);
   const [errorGlobal, setErrorGlobal] = useState("");
+  const [errorAccion, setErrorAccion] = useState("");
 
   const esAdmin = usuario?.rol === "Administrador";
-  const [errorAccion, setErrorAccion] = useState("");
-  const [productoStock, setProductoStock] = useState(null);
-
-  if (!usuario) {
-    return (
-      <PlantillaAdmin>
-        <div className="contenedor-restringido">
-          <h4>Acceso Restringido</h4>
-          <p>Debe iniciar sesión como administrador para acceder a esta pantalla.</p>
-          <Boton
-            className="btn-login"
-            alHacerClick={() => navigate("/login")}
-            texto="Ir al Login"
-          />
-        </div>
-      </PlantillaAdmin>
-    );
-  }
 
   const handleAbrirCrear = () => {
     setProductoAEditar(null);
@@ -64,7 +48,6 @@ function AdminProductos() {
     try {
       if (productoAEditar) await actualizar(productoAEditar.id, datosProducto);
       else await crear(datosProducto);
-
       handleCerrarModal();
     } catch (e) {
       setErrorGlobal(e.message);
@@ -73,13 +56,21 @@ function AdminProductos() {
 
   const handleConfirmarEliminar = async () => {
     if (!productoAEliminar) return;
+    setEliminando(true);
     try {
       await eliminar(productoAEliminar.id);
       setErrorAccion("");
+      setProductoAEliminar(null);
     } catch (e) {
       setErrorAccion(e.message);
+    } finally {
+      setEliminando(false);
     }
-    setProductoAEliminar(null);
+  };
+
+  const handleAbrirStock = (producto) => {
+    setErrorGlobal("");
+    setProductoStock(producto);
   };
 
   const handleCerrarStock = () => {
@@ -94,11 +85,6 @@ function AdminProductos() {
     } catch (e) {
       setErrorGlobal(e.message);
     }
-  };
-
-  const handleAbrirStock = (p) => {
-    setErrorGlobal("");
-    setProductoStock(p);
   };
 
   return (
@@ -116,44 +102,52 @@ function AdminProductos() {
 
       {error && <Alert variant="danger">{error}</Alert>}
       {errorAccion && (
-        <Alert variant="danger" dismissible onClose={() => setErrorAccion("")}>{errorAccion}</Alert>
+        <Alert variant="danger" dismissible onClose={() => setErrorAccion("")}>
+          {errorAccion}
+        </Alert>
       )}
 
-      {cargando && productos.length === 0
-        ? <p>Cargando productos...</p>
-        : <TablaProductos
+      {cargando && productos.length === 0 ? (
+        <p>Cargando productos...</p>
+      ) : (
+        <TablaProductos
           productos={productos}
           soloStock={!esAdmin}
           onEditar={esAdmin ? handleAbrirEditar : handleAbrirStock}
           onEliminar={esAdmin ? (p) => setProductoAEliminar(p) : null}
-        />}
-
+        />
+      )}
 
       {esAdmin && (
         <ModalFormularioProducto
-          show={mostrarModalForm} onHide={handleCerrarModal}
-          productoAEditar={productoAEditar} onSubmit={handleGuardar}
+          show={mostrarModalForm}
+          onHide={handleCerrarModal}
+          productoAEditar={productoAEditar}
+          onSubmit={handleGuardar}
           errorGlobal={errorGlobal}
         />
       )}
 
       <ModalStockProducto
-        show={Boolean(productoStock)} producto={productoStock}
-        onHide={handleCerrarStock} onGuardar={handleGuardarStock}
+        show={Boolean(productoStock)}
+        producto={productoStock}
+        onHide={handleCerrarStock}
+        onGuardar={handleGuardarStock}
         errorGlobal={errorGlobal}
       />
 
       <ModalConfirmacion
-        show={Boolean(codigoAEliminar)}
-        onHide={() => setCodigoAEliminar(null)}
-        onConfirmar={confirmarEliminarProducto}
+        show={Boolean(productoAEliminar)}
+        onHide={() => setProductoAEliminar(null)}
+        onConfirmar={handleConfirmarEliminar}
         titulo="Confirmar Eliminación"
         textoConfirmar="Sí, eliminar"
         textoCargando="Eliminando..."
         cargando={eliminando}
         size="sm"
       >
-        ¿Estás seguro de que deseas eliminar el producto <strong>{codigoAEliminar}</strong>?
+        ¿Estás seguro de que deseas eliminar el producto{" "}
+        <strong>{productoAEliminar?.nombre}</strong>?
       </ModalConfirmacion>
     </PlantillaAdmin>
   );

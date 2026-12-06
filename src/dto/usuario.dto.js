@@ -1,15 +1,18 @@
 export function usuarioDesdeApi(datos) {
   if (!datos) return null
-  const u = datos.usuario == datos
+  const cuerpo = datos.data ?? datos
+  const u = cuerpo.usuario ?? cuerpo
+  if (!u || !u.id) return null
+
   return {
     id: u.id,
     run: u.run ?? '',
-    nombres: u.nombre ?? '',
+    nombres: u.nombres ?? u.nombre ?? '',
     apellidos: u.apellidos ?? '',
     correo: (u.email ?? u.correo ?? '').trim().toLowerCase(),
     rol: u.rol ?? u.tipo ?? '',
     fechaNacimiento: u.fecha_nacimiento ? String(u.fecha_nacimiento).slice(0, 10) : '',
-    activo: u.activo ?? true
+    activo: u.activo ?? true,
   }
 }
 
