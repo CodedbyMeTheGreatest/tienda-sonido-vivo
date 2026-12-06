@@ -1,146 +1,114 @@
 import { useEffect, useState } from "react";
-import { Alert, Form, Modal, Table } from "react-bootstrap";
+import { Alert, Form, Modal } from "react-bootstrap";
 import PlantillaAdmin from "../components/templates/PlantillaAdmin";
+import TablaPedidos from "../components/organisms/TablaPedidos";
 import ResumenCompra from "../components/organisms/ResumenCompra";
 import EstadoPedido from "../components/molecules/EstadoPedido";
-import BotonAvanzarEstado from "../components/molecules/BotonAvanzarEstado";
-import Boton from "../components/atoms/Boton";
-import Precio from "../components/atoms/Precio";
 import { usePedidos } from "../context/PedidoContext";
 import { useTituloPagina } from "../hooks/useTituloPagina";
 import { ESTADOS_PEDIDO } from "../utils/pedidos";
-
-function nombreCliente(p) {
-    return p.clienteNombre ?? `Cliente #${p.usuarioId}`;
-}
+import { filtrarYOrdenarPedidos } from "../utils/adminFiltrosUtils";
 
 function AdminPedidos() {
-    useTituloPagina("Administración de Pedidos");
+  useTituloPagina("Administración de Pedidos");
 
-    const { pedidos, cargado, error, recargar, cambiarEstado } = usePedidos();
-    const [filtro, setFiltro] = useState("");
-    const [detalleId, setDetalleId] = useState(null);
-    const [errorAccion, setErrorAccion] = useState("");
-    const [actualizandoId, setActualizandoId] = useState(null);
+  const { pedidos, cargado, error, recargar, cambiarEstado } = usePedidos();
+  const [filtroEstado, setFiltroEstado] = useState("");
+  const [busqueda, setBusqueda] = useState("");
+  const [detalleId, setDetalleId] = useState(null);
+  const [errorAccion, setErrorAccion] = useState("");
+  const [actualizandoId, setActualizandoId] = useState(null);
 
-    useEffect(() => { recargar(); }, [recargar]);
+  useEffect(() => { recargar(); }, [recargar]);
 
-    const visibles = pedidos
-        .filter((p) => !filtro || p.estado === filtro)
-        .sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  const visibles = filtrarYOrdenarPedidos(pedidos, { estado: filtroEstado, busqueda });
+  const pedidoDetalle = pedidos.find((p) => p.id === detalleId) ?? null;
 
-    const pedidoDetalle = pedidos.find((p) => p.id === detalleId) ?? null;
+  const handleEstado = async (pedido, nuevoEstado) => {
+    if (nuevoEstado === pedido.estado) return;
+    setActualizandoId(pedido.id);
+    try {
+      await cambiarEstado(pedido.id, nuevoEstado);
+      setErrorAccion("");
+    } catch (e) {
+      setErrorAccion(e.message);
+    } finally {
+      setActualizandoId(null);
+    }
+  };
 
-    const handleEstado = async (pedido, nuevoEstado) => {
-        if (nuevoEstado === pedido.estado) return;
-        setActualizandoId(pedido.id);
-        try {
-            await cambiarEstado(pedido.id, nuevoEstado);
-            setErrorAccion("");
-        } catch (e) {
-            setErrorAccion(e.message);
-        } finally {
-            setActualizandoId(null);
-        }
-    };
+  return (
+    <PlantillaAdmin>
+      <section className="encabezado-pagina encabezado-centrado">
+        <h2>Gestión de Pedidos</h2>
+      </section>
 
-    return (
-        <PlantillaAdmin>
-            <section className="encabezado-pagina">
-                <h2>Gestión de Pedidos</h2>
-                <Form.Select
-                    aria-label="Filtrar por estado"
-                    value={filtro}
-                    onChange={(e) => setFiltro(e.target.value)}
-                    style={{ maxWidth: "240px" }}
-                >
-                    <option value="">Todos los estados</option>
-                    {ESTADOS_PEDIDO.map((estado) => (
-                        <option key={estado} value={estado}>{estado}</option>
-                    ))}
-                </Form.Select>
-            </section>
+      {error && <Alert variant="danger">{error}</Alert>}
+      {errorAccion && (
+        <Alert variant="danger" dismissible onClose={() => setErrorAccion("")}>{errorAccion}</Alert>
+      )}
 
-            {error && <Alert variant="danger">{error}</Alert>}
-            {errorAccion && (
-                <Alert variant="danger" dismissible onClose={() => setErrorAccion("")}>{errorAccion}</Alert>
-            )}
+      <article className="panel-card">
+        <div className="panel-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div className="flex-grow-1" style={{ maxWidth: "360px" }}>
+            <input
+              type="search"
+              className="form-control"
+              placeholder="Buscar por N° pedido, cliente o entrega..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
+          </div>
 
-            {!cargado && !error && <p>Cargando pedidos...</p>}
+          <Form.Select
+            aria-label="Filtrar por estado"
+            value={filtroEstado}
+            onChange={(e) => setFiltroEstado(e.target.value)}
+            style={{ maxWidth: "240px" }}
+          >
+            <option value="">Todos los estados ({pedidos.length})</option>
+            {ESTADOS_PEDIDO.map((estado) => (
+              <option key={estado} value={estado}>{estado}</option>
+            ))}
+          </Form.Select>
+        </div>
 
-            {cargado && !error && visibles.length === 0 && (
-                <div className="mensaje-vacio">No hay pedidos para mostrar.</div>
-            )}
+        {!cargado && !error ? (
+          <p className="mensaje-vacio">Cargando pedidos...</p>
+        ) : (
+          <TablaPedidos
+            key={`${filtroEstado}-${busqueda}`}
+            pedidos={visibles}
+            actualizandoId={actualizandoId}
+            onAvanzarEstado={handleEstado}
+            onVerDetalle={setDetalleId}
+          />
+        )}
+      </article>
 
-            {cargado && !error && visibles.length > 0 && (
-                <section className="contenedor-tabla-paginada" aria-label="Listado de pedidos">
-                    <Table striped bordered hover responsive>
-                        <thead>
-                            <tr>
-                                <th>N° pedido</th>
-                                <th>Fecha</th>
-                                <th>Cliente</th>
-                                <th>Entrega</th>
-                                <th>Total</th>
-                                <th>Estado</th>
-                                <th className="texto-centro">Detalle</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {visibles.map((p) => (
-                                <tr key={p.id}>
-                                    <td><code>{p.numero}</code></td>
-                                    <td>{new Date(p.fecha).toLocaleString("es-CL")}</td>
-                                    <td>{nombreCliente(p)}</td>
-                                    <td>
-                                        {p.entrega.tipo}
-                                        {p.entrega.direccion && (
-                                            <div className="detalle-subtexto">{p.entrega.direccion}</div>
-                                        )}
-                                    </td>
-                                    <td><Precio precio={p.total} /></td>
-                                    <td>
-                                        <BotonAvanzarEstado
-                                            estado={p.estado}
-                                            cargando={actualizandoId === p.id}
-                                            alAvanzar={(siguienteEstado) => handleEstado(p, siguienteEstado)}
-                                        />
-                                    </td>
-                                    <td>
-                                        <div className="acciones-tabla">
-                                            <Boton className="btn-editar" alHacerClick={() => setDetalleId(p.id)} texto="Ver detalle" />
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </Table>
-                </section>
-            )}
-
-            <Modal show={Boolean(pedidoDetalle)} onHide={() => setDetalleId(null)} centered size="lg">
-                <Modal.Header closeButton>
-                    <Modal.Title>Pedido {pedidoDetalle?.numero}</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    {pedidoDetalle && (
-                        <>
-                            <p>
-                                <strong>Cliente:</strong> {nombreCliente(pedidoDetalle)} ·{" "}
-                                {new Date(pedidoDetalle.fecha).toLocaleString("es-CL")}
-                            </p>
-                            <p>
-                                <strong>Entrega:</strong> {pedidoDetalle.entrega.tipo}
-                                {pedidoDetalle.entrega.direccion && ` — ${pedidoDetalle.entrega.direccion}`}
-                            </p>
-                            <EstadoPedido estado={pedidoDetalle.estado} />
-                            <ResumenCompra lineas={pedidoDetalle.items} total={pedidoDetalle.total} />
-                        </>
-                    )}
-                </Modal.Body>
-            </Modal>
-        </PlantillaAdmin>
-    );
+      <Modal show={Boolean(pedidoDetalle)} onHide={() => setDetalleId(null)} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>Pedido {pedidoDetalle?.numero}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {pedidoDetalle && (
+            <>
+              <p>
+                <strong>Cliente:</strong> {pedidoDetalle.clienteNombre ?? `Cliente #${pedidoDetalle.usuarioId}`} ·{" "}
+                {new Date(pedidoDetalle.fecha).toLocaleString("es-CL")}
+              </p>
+              <p>
+                <strong>Entrega:</strong> {pedidoDetalle.entrega.tipo}
+                {pedidoDetalle.entrega.direccion && ` — ${pedidoDetalle.entrega.direccion}`}
+              </p>
+              <EstadoPedido estado={pedidoDetalle.estado} />
+              <ResumenCompra lineas={pedidoDetalle.items} total={pedidoDetalle.total} />
+            </>
+          )}
+        </Modal.Body>
+      </Modal>
+    </PlantillaAdmin>
+  );
 }
 
 export default AdminPedidos;

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Alert } from "react-bootstrap";
+import { Alert, Form } from "react-bootstrap";
 import PlantillaAdmin from "../components/templates/PlantillaAdmin";
 import TablaUsuarios from "../components/organisms/TablaUsuarios";
 import ModalFormularioUsuario from "../components/organisms/ModalFormularioUsuario";
@@ -7,6 +7,7 @@ import ModalConfirmacion from "../components/organisms/ModalConfirmacion";
 import Boton from "../components/atoms/Boton";
 import { useUsuarios } from "../context/UsuarioContext";
 import { useTituloPagina } from "../hooks/useTituloPagina";
+import { filtrarUsuariosAdmin } from "../utils/adminFiltrosUtils";
 
 function AdminUsuarios() {
   useTituloPagina("Administración de Usuarios");
@@ -20,6 +21,11 @@ function AdminUsuarios() {
   const [eliminando, setEliminando] = useState(false);
   const [errorGlobal, setErrorGlobal] = useState("");
   const [errorAccion, setErrorAccion] = useState("");
+
+  const [busqueda, setBusqueda] = useState("");
+  const [rolFiltro, setRolFiltro] = useState("");
+
+  const usuariosFiltrados = filtrarUsuariosAdmin(usuarios, { busqueda, rol: rolFiltro });
 
   const handleAbrirCrear = () => {
     setUsuarioAEditar(null);
@@ -84,16 +90,43 @@ function AdminUsuarios() {
         <Alert variant="danger" dismissible onClose={() => setErrorAccion("")}>{errorAccion}</Alert>
       )}
 
-      {cargando && usuarios.length === 0 ? (
-        <p>Cargando usuarios...</p>
-      ) : (
-        <TablaUsuarios
-          usuarios={usuarios}
-          onEditar={handleAbrirEditar}
-          onEliminar={(u) => setUsuarioAEliminar(u)}
-          onActivar={handleActivar}
-        />
-      )}
+      <article className="panel-card">
+        <div className="panel-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div className="flex-grow-1" style={{ maxWidth: "360px" }}>
+            <input
+              type="search"
+              className="form-control"
+              placeholder="Buscar por RUN, nombre o correo..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
+          </div>
+
+          <Form.Select
+            aria-label="Filtrar por rol"
+            value={rolFiltro}
+            onChange={(e) => setRolFiltro(e.target.value)}
+            style={{ maxWidth: "220px" }}
+          >
+            <option value="">Todos los roles ({usuarios.length})</option>
+            <option value="Administrador">Administrador</option>
+            <option value="Vendedor">Vendedor</option>
+            <option value="Cliente">Cliente</option>
+          </Form.Select>
+        </div>
+
+        {cargando && usuarios.length === 0 ? (
+          <p className="mensaje-vacio">Cargando usuarios...</p>
+        ) : (
+          <TablaUsuarios
+            key={`${rolFiltro}-${busqueda}`}
+            usuarios={usuariosFiltrados}
+            onEditar={handleAbrirEditar}
+            onEliminar={(u) => setUsuarioAEliminar(u)}
+            onActivar={handleActivar}
+          />
+        )}
+      </article>
 
       <ModalFormularioUsuario
         show={mostrarModalForm}

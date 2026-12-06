@@ -9,6 +9,9 @@ import ModalStockProducto from "../components/organisms/ModalStockProducto";
 import { useProductos } from "../context/ProductContext";
 import { useSesion } from "../context/SesionContext";
 import { useTituloPagina } from "../hooks/useTituloPagina";
+import { filtrarProductosAdmin, contarStockCritico } from "../utils/productoFiltroUtils";
+
+const UMBRAL_CRITICO = 5;
 
 function AdminProductos() {
   useTituloPagina("Administración de Productos");
@@ -24,7 +27,17 @@ function AdminProductos() {
   const [errorGlobal, setErrorGlobal] = useState("");
   const [errorAccion, setErrorAccion] = useState("");
 
+  const [busqueda, setBusqueda] = useState("");
+  const [soloCritico, setSoloCritico] = useState(false);
+
   const esAdmin = usuario?.rol === "Administrador";
+
+  const productosFiltrados = filtrarProductosAdmin(productos, {
+    busqueda,
+    soloCritico,
+    umbral: UMBRAL_CRITICO,
+  });
+  const totalCriticos = contarStockCritico(productos, UMBRAL_CRITICO);
 
   const handleAbrirCrear = () => {
     setProductoAEditar(null);
@@ -89,7 +102,7 @@ function AdminProductos() {
 
   return (
     <PlantillaAdmin>
-      <section className="encabezado-pagina">
+      <section className={esAdmin ? "encabezado-pagina" : "encabezado-pagina encabezado-centrado"}>
         <h2>{esAdmin ? "Gestión de Productos" : "Gestión de Stock"}</h2>
         {esAdmin && (
           <Boton
@@ -107,16 +120,48 @@ function AdminProductos() {
         </Alert>
       )}
 
-      {cargando && productos.length === 0 ? (
-        <p>Cargando productos...</p>
-      ) : (
-        <TablaProductos
-          productos={productos}
-          soloStock={!esAdmin}
-          onEditar={esAdmin ? handleAbrirEditar : handleAbrirStock}
-          onEliminar={esAdmin ? (p) => setProductoAEliminar(p) : null}
-        />
-      )}
+      <article className="panel-card">
+        <div className="panel-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div className="flex-grow-1" style={{ maxWidth: "360px" }}>
+            <input
+              type="search"
+              className="form-control"
+              placeholder="Buscar por código, nombre o categoría..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
+          </div>
+
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <button
+              type="button"
+              className={!soloCritico ? "btn btn-sm btn-dark" : "btn btn-sm btn-outline-secondary"}
+              onClick={() => setSoloCritico(false)}
+            >
+              Todos ({productos.length})
+            </button>
+            <button
+              type="button"
+              className={soloCritico ? "btn btn-sm btn-danger" : "btn btn-sm btn-outline-danger"}
+              onClick={() => setSoloCritico(true)}
+            >
+              Stock crítico ≤ {UMBRAL_CRITICO} ({totalCriticos})
+            </button>
+          </div>
+        </div>
+
+        {cargando && productos.length === 0 ? (
+          <p className="mensaje-vacio">Cargando productos...</p>
+        ) : (
+          <TablaProductos
+            key={`${soloCritico}-${busqueda}`}
+            productos={productosFiltrados}
+            soloStock={!esAdmin}
+            onEditar={esAdmin ? handleAbrirEditar : handleAbrirStock}
+            onEliminar={esAdmin ? (p) => setProductoAEliminar(p) : null}
+          />
+        )}
+      </article>
 
       {esAdmin && (
         <ModalFormularioProducto

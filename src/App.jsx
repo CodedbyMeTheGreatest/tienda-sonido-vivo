@@ -27,6 +27,7 @@ import RutaProtegida from "./routes/RutasProtegidas";
 import AdminPedidos from "./pages/AdminPedidos"
 import Perfil from "./pages/Perfil";
 import Ubicacion from "./pages/Ubicacion";
+import AdminCategorias from "./pages/AdminCategorias";
 
 function App() {
   return (
@@ -61,6 +62,7 @@ function App() {
                     <Route path="/admin/pedidos" element={<AdminPedidos />} />
                   </Route>
                   <Route element={<RutaProtegida roles={['Administrador']} />}>
+                    <Route path="/admin/categorias" element={<AdminCategorias />} />
                     <Route path="/admin/usuarios" element={<AdminUsuarios />} />
                     <Route path="/admin/reportes" element={<AdminReportes />} />
                   </Route>
