@@ -1908,3 +1908,24 @@ select.campo {
     font-size: 13px;
   }
 }
+
+.seccion-ubicacion {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.seccion-ubicacion .boton-carrito {
+  display: inline-block;
+  margin-top: 1rem;
+}
+
+.mapa-compacto .mapa-contenedor { height: 260px; }
+
+@media (min-width: 768px) {
+  .mapa-compacto .mapa-contenedor { height: 320px; }
+}
+
+@media (min-width: 1280px) {
+  .mapa-compacto .mapa-contenedor { height: 360px; }
+}

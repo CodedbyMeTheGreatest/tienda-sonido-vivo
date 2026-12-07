@@ -36,11 +36,11 @@ function AjustarVista({ puntos, seleccionado }) {
   return null;
 }
 
-function MapaTienda({ puntos }) {
+function MapaTienda({ puntos, compacto = false }) {
   const [seleccionado, setSeleccionado] = useState(null);
 
   return (
-    <div className="mapa-tienda">
+    <div className={compacto ? "mapa-tienda mapa-compacto" : "mapa-tienda"}>
       <div className="mapa-contenedor">
         <MapContainer center={CENTRO_VINA} zoom={13} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
           <TileLayer
@@ -61,6 +61,7 @@ function MapaTienda({ puntos }) {
         </MapContainer>
       </div>
 
+      {!compacto && (    
       <ul className="mapa-lista">
         {puntos.map((p) => (
           <li key={p.id} className="mapa-punto">
@@ -79,6 +80,7 @@ function MapaTienda({ puntos }) {
           </li>
         ))}
       </ul>
+      )}
     </div>
   );
 }

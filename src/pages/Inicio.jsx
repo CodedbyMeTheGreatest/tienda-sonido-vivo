@@ -8,6 +8,7 @@ import imagen from "../assets/placeholder.png"
 import { useTituloPagina } from "../hooks/useTituloPagina"
 import { useState } from "react";
 import { useScroll } from "../hooks/useScroll";
+import SeccionUbicacion from "../components/organisms/SeleccionUbicacion";
 
 
 function Inicio() {
@@ -65,6 +66,12 @@ function Inicio() {
                             a encontrar el instrumento ideal para su sonido.
                         </p>
                     </section>
+                </Col>
+            </Row>
+
+            <Row>
+                <Col xs={12}>
+                    <SeccionUbicacion />
                 </Col>
             </Row>
 
