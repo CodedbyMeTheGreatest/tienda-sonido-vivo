@@ -12,25 +12,25 @@ export default function Perfil() {
 
   return (
     <PlantillaPublica>
-      <section className="perfil">
-        <h1>Mi perfil</h1>
-        {error && <p className="mensaje-error" role="alert">{error}</p>}
-        {exito && <p className="mensaje-exito" role="status">{exito}</p>}
-        {(cargando || !cargadas) && <p>Cargando perfil...</p>}
-        {perfil && cargadas && (
-          <>
-            <FormularioPerfil
-              key={perfil.id}
-              perfil={perfil}
-              regiones={regiones}
-              comunas={comunas}
-              guardando={guardando}
-              onSubmit={guardar}
-            />
-            <FormularioCambioPassword guardando={guardando} onSubmit={cambiarPassword} />
-          </>
-        )}
-      </section>
+        <section className="perfil">
+            <div className="perfil-contenido">
+                <h2>Mi perfil</h2>
+                {error && <p className="mensaje-error-global" role="alert">{error}</p>}
+                {exito && <p className="mensaje-exito-global" role="status">{exito}</p>}
+                {(cargando || !cargadas) && <p>Cargando perfil...</p>}
+                {perfil && cargadas && (
+                    <>
+                        <section className="perfil-seccion">
+                            <FormularioPerfil key={perfil.id} perfil={perfil} regiones={regiones}
+                                comunas={comunas} guardando={guardando} onSubmit={guardar} />
+                        </section>
+                        <section className="perfil-seccion">
+                            <FormularioCambioPassword guardando={guardando} onSubmit={cambiarPassword} />
+                        </section>
+                    </>
+                )}
+            </div>
+        </section>
     </PlantillaPublica>
   )
 }

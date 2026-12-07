@@ -28,6 +28,7 @@ import AdminPedidos from "./pages/AdminPedidos"
 import Perfil from "./pages/Perfil";
 import Ubicacion from "./pages/Ubicacion";
 import AdminCategorias from "./pages/AdminCategorias";
+import ComprobantePedido from "./pages/ComprobantePedido";
 
 function App() {
   return (
@@ -52,6 +53,7 @@ function App() {
                   <Route element={<RutaProtegida />}>
                     <Route path="/checkout" element={<Checkout />} />
                     <Route path="/compra-exitosa/:id" element={<CompraExitosa />} />
+                    <Route path="/comprobante/:id" element={<ComprobantePedido />} />
                     <Route path="/compra-fallida" element={<CompraFallida />} />
                     <Route path="/mis-pedidos" element={<MisPedidos />} />
                     <Route path="/perfil" element={<Perfil />} />

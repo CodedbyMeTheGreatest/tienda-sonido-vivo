@@ -8,10 +8,11 @@ import { useSesion } from "../context/SesionContext";
 import { usePedidos } from "../context/PedidoContext";
 import { useProductos } from "../context/ProductContext";
 import { useTituloPagina } from "../hooks/useTituloPagina";
-import { ENTREGA_DESPACHO, aLineasPedido } from "../utils/pedidos";
+import { ENTREGA_DESPACHO, ENTREGA_RETIRO, aLineasPedido, etiquetaPuntoRetiro } from "../utils/pedidos";
 import AvisoInicioSesion from "../components/molecules/AvisoInicioSesion";
 import { useEffect, useRef, useState } from "react";
 import { obtenerPerfilApi } from "../services/usuarioApiService";
+import usePuntoRetiro from "../hooks/usePuntoRetiro";
 
 export default function Checkout() {
     const navigate = useNavigate();
@@ -21,6 +22,7 @@ export default function Checkout() {
     const { recargarProducto } = useProductos();
     const [enviando, setEnviando] = useState(false);
     const enviandoRef = useRef(false);
+    const { puntos, error: errorPuntos } = usePuntoRetiro();
 
     useTituloPagina("Confirmar pedido");
 
@@ -28,13 +30,17 @@ export default function Checkout() {
         if(enviandoRef.current) return;
         enviandoRef.current = true;
         setEnviando(true);
-        let pedido;
         try {
+            const punto = valores.tipoEntrega === ENTREGA_RETIRO
+                ? puntos.find((p) => etiquetaPuntoRetiro(p) === valores.puntoRetiro)
+                : null;
+
             const pedido = await crear({
                 items,
                 entrega: {
                     tipo: valores.tipoEntrega,
                     direccion: valores.tipoEntrega === ENTREGA_DESPACHO ? valores.direccion.trim() : "",
+                    puntoRetiroId: punto?.id,
                 },
             });
             vaciar();
@@ -90,7 +96,8 @@ export default function Checkout() {
             <section className="checkout">
                 <h2>Confirmar pedido</h2>
                 <div className="checkout-grilla">
-                    <FormularioCheckout valores={valores} errores={errores} alCambiar={alCambiar} alEnviar={alEnviar} />
+                    <FormularioCheckout valores={valores} errores={errores} alCambiar={alCambiar} alEnviar={alEnviar}
+                        opcionesPuntos={puntos.map(etiquetaPuntoRetiro)} errorPuntos={errorPuntos} />
                     <ResumenCompra lineas={aLineasPedido(items)} total={totalPrecio} />
                 </div>
             </section>

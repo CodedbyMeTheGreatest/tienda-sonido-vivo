@@ -31,7 +31,7 @@ export function PedidosProvider({ children }) {
 
   async function crear(datos) {
     try{
-      const nuevo = crearPedidoApi(datos)
+      const nuevo = await crearPedidoApi(datos)
       await recargar()
       return nuevo
     } catch (e) {
@@ -39,12 +39,12 @@ export function PedidosProvider({ children }) {
     }
   }
 
-  async function cambiarEstado(id, estado) {
+  async function cambiarEstado(id, estado, seguimiento) {
     const pedidosAnteriores = pedidos;
     setPedidos((prev) => prev.map((p) => (p.id === id ? { ...p, estado } : p)));
 
     try {
-      const actualizado = await cambiarEstadoApi(id, estado);
+      const actualizado = await cambiarEstadoApi(id, estado, seguimiento);
       setPedidos((prev) => prev.map((p) => (p.id === id ? { ...p, ...actualizado, estado } : p)));
     } catch (e) {
       setPedidos(pedidosAnteriores);

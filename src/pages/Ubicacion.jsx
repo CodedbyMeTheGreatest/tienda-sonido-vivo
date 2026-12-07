@@ -10,7 +10,7 @@ export default function Ubicacion() {
   return (
     <PlantillaPublica>
       <section className="ubicacion">
-        <h1>Dónde encontrarnos</h1>
+        <h2>Dónde encontrarnos</h2>
         <p>Visítanos en la tienda de Viña del Mar o retira tu pedido en uno de nuestros puntos de retiro.</p>
         {cargando && <p>Cargando mapa...</p>}
         {error && <p className="mensaje-error" role="alert">{error}</p>}

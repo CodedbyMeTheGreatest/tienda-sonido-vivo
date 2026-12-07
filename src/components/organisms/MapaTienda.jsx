@@ -70,10 +70,10 @@ function MapaTienda({ puntos, compacto = false }) {
             {p.horario && <p>Horario: {p.horario}</p>}
             {p.telefono && <p>Teléfono: {p.telefono}</p>}
             <div className="mapa-acciones">
-              <button type="button" className="boton-carrito" onClick={() => setSeleccionado(p)}>
+              <button type="button" className="boton-carrito boton-carrito-chico" onClick={() => setSeleccionado(p)}>
                 Ver en el mapa
               </button>
-              <a className="boton-carrito boton-carrito-primario" href={urlComoLlegar(p)} target="_blank" rel="noopener noreferrer">
+              <a className="boton-carrito boton-carrito-primario boton-carrito-chico" href={urlComoLlegar(p)} target="_blank" rel="noopener noreferrer">
                 Cómo llegar
               </a>
             </div>

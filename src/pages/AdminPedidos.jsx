@@ -6,8 +6,11 @@ import ResumenCompra from "../components/organisms/ResumenCompra";
 import EstadoPedido from "../components/molecules/EstadoPedido";
 import { usePedidos } from "../context/PedidoContext";
 import { useTituloPagina } from "../hooks/useTituloPagina";
-import { ESTADOS_PEDIDO } from "../utils/pedidos";
+import { ESTADOS_PEDIDO, requiereSeguimiento } from "../utils/pedidos";
 import { filtrarYOrdenarPedidos } from "../utils/adminFiltrosUtils";
+import { Link } from "react-router-dom";
+import ModalSeguimiento from "../components/organisms/ModalSeguimiento";
+import SeguimientoPedido from "../components/molecules/SeguimientoPedido";
 
 function AdminPedidos() {
   useTituloPagina("Administración de Pedidos");
@@ -18,6 +21,8 @@ function AdminPedidos() {
   const [detalleId, setDetalleId] = useState(null);
   const [errorAccion, setErrorAccion] = useState("");
   const [actualizandoId, setActualizandoId] = useState(null);
+  const [pedidoADespachar, setPedidoADespachar] = useState(null);
+  const [errorDespacho, setErrorDespacho] = useState("");
 
   useEffect(() => { recargar(); }, [recargar]);
 
@@ -26,6 +31,11 @@ function AdminPedidos() {
 
   const handleEstado = async (pedido, nuevoEstado) => {
     if (nuevoEstado === pedido.estado) return;
+    if (requiereSeguimiento(pedido, nuevoEstado)) {
+      setErrorDespacho("");
+      setPedidoADespachar(pedido);
+      return;
+    }
     setActualizandoId(pedido.id);
     try {
       await cambiarEstado(pedido.id, nuevoEstado);
@@ -36,6 +46,19 @@ function AdminPedidos() {
       setActualizandoId(null);
     }
   };
+
+  const confirmarDespacho = async (seguimiento) => {
+  setActualizandoId(pedidoADespachar.id);
+  try {
+    await cambiarEstado(pedidoADespachar.id, "Despachado", seguimiento);
+    setPedidoADespachar(null);
+    setErrorAccion("");
+  } catch (e) {
+    setErrorDespacho(e.message);
+  } finally {
+    setActualizandoId(null);
+  }
+};
 
   return (
     <PlantillaAdmin>
@@ -90,7 +113,7 @@ function AdminPedidos() {
         <Modal.Header closeButton>
           <Modal.Title>Pedido {pedidoDetalle?.numero}</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
+<Modal.Body>
           {pedidoDetalle && (
             <>
               <p>
@@ -100,13 +123,27 @@ function AdminPedidos() {
               <p>
                 <strong>Entrega:</strong> {pedidoDetalle.entrega.tipo}
                 {pedidoDetalle.entrega.direccion && ` — ${pedidoDetalle.entrega.direccion}`}
+                {pedidoDetalle.entrega.puntoRetiro &&
+                  ` — ${pedidoDetalle.entrega.puntoRetiro.nombre} (${pedidoDetalle.entrega.puntoRetiro.direccion})`}
               </p>
               <EstadoPedido estado={pedidoDetalle.estado} />
+              {pedidoDetalle.seguimiento && <SeguimientoPedido pedido={pedidoDetalle} />}
               <ResumenCompra lineas={pedidoDetalle.items} total={pedidoDetalle.total} />
+              <Link to={`/comprobante/${pedidoDetalle.id}`} className="boton-carrito boton-carrito-secundario">
+                Ver comprobante
+              </Link>
             </>
           )}
         </Modal.Body>
       </Modal>
+      <ModalSeguimiento
+        show={Boolean(pedidoADespachar)}
+        onHide={() => setPedidoADespachar(null)}
+        pedido={pedidoADespachar}
+        cargando={Boolean(pedidoADespachar) && actualizandoId === pedidoADespachar.id}
+        errorGlobal={errorDespacho}
+        onConfirmar={confirmarDespacho}
+      />
     </PlantillaAdmin>
   );
 }

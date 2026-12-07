@@ -1,7 +1,10 @@
+import { formatearNumeroPedido } from "../utils/pedidos";
+
 export function pedidoDesdeApi(p) {
   return {
     id: p.id,
-    numero: `PED-${String(p.id).padStart(4, '0')}`,
+    numero: formatearNumeroPedido(p.id),
+    clienteEmail: p.clienteEmail ?? null,
     usuarioId: p.usuarioId,
     clienteNombre: p.clienteNombre ?? null,
     fecha: p.fecha,
@@ -13,6 +16,27 @@ export function pedidoDesdeApi(p) {
       cantidad: Number(i.cantidad),
       precio: Number(i.precio)
     })),
+    seguimiento: p.codigoSeguimiento
+      ? { empresa: p.empresaEnvio, codigo: p.codigoSeguimiento }
+      : null,
+    historial: (p.historial ?? []).map((h) => ({
+      estado: h.estado,
+      fecha: h.fecha,
+      por: h.rol ?? 'Sistema',
+    })),
+    entrega: {
+      tipo: p.tipoEntrega,
+      direccion: p.direccion ?? '',
+      puntoRetiro: p.puntoRetiroId
+        ? {
+            id: p.puntoRetiroId,
+            nombre: p.puntoRetiroNombre,
+            direccion: p.puntoRetiroDireccion,
+            latitud: Number(p.puntoRetiroLatitud),
+            longitud: Number(p.puntoRetiroLongitud),
+          }
+        : null,
+    },
     total: Number(p.total)
   }
 }
@@ -26,5 +50,6 @@ export function crearPedidoRequestDto({ items, entrega }) {
     }))
   }
   if (entrega.direccion) dto.direccion = entrega.direccion
+  if (entrega.puntoRetiroId) dto.puntoRetiroId = entrega.puntoRetiroId
   return dto
 }

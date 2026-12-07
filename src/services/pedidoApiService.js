@@ -16,11 +16,17 @@ export async function crearPedidoApi(datos) {
   return pedidoDesdeApi(r.data)
 }
 
-export async function cambiarEstadoApi(id, estado) {
-  const r = await api.patch(`/pedidos/${id}/estado`, { estado })
+export async function cambiarEstadoApi(id, estado, seguimiento) {
+  const cuerpo = { estado }
+  if (seguimiento) {
+    cuerpo.empresaEnvio = seguimiento.empresa
+    cuerpo.codigoSeguimiento = seguimiento.codigo
+  }
+  const r = await api.patch(`/pedidos/${id}/estado`, cuerpo)
   return pedidoDesdeApi(r.data)
 }
 
 export async function cancelarPedidoApi(id) {
-  return await api.patch(`/pedidos/${id}/cancelar`, {estado: "Cancelado"});
+  const r = await api.patch(`/pedidos/${id}/cancelar`, { estado: 'Cancelado' })
+  return pedidoDesdeApi(r.data)
 }
