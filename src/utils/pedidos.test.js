@@ -1,5 +1,9 @@
 import {describe,it,expect} from 'vitest'
 import { limitarCantidad, puedeAgregar, aLineasPedido, calcularTotal, validarStock } from './pedidos.js'
+import {
+  ENTREGA_DESPACHO, ENTREGA_RETIRO, EMPRESAS_ENVIO,
+  requiereSeguimiento, formatearNumeroPedido, etiquetaPuntoRetiro,
+} from './pedidos'
 
 const guitarra = { codigo: 'GA001', nombre: 'Guitarra Folk', precio: 129990, stock: 8 }
 
@@ -67,4 +71,49 @@ describe('validarStock', () => {
     it('considera sin stock un producto que ya no existe', () => {
         expect(validarStock(items, [])).toEqual([{ nombre: 'Guitarra Folk', disponible: 0 }])
     })
+})
+
+describe('formatearNumeroPedido', () => {
+  it('rellena con ceros hasta 4 dígitos', () => {
+    expect(formatearNumeroPedido(7)).toBe('PED-0007')
+  })
+
+  it('no recorta ids más largos', () => {
+    expect(formatearNumeroPedido(12345)).toBe('PED-12345')
+  })
+
+  it('acepta el id como texto', () => {
+    expect(formatearNumeroPedido('42')).toBe('PED-0042')
+  })
+})
+
+describe('requiereSeguimiento', () => {
+  const despacho = { entrega: { tipo: ENTREGA_DESPACHO } }
+  const retiro = { entrega: { tipo: ENTREGA_RETIRO } }
+
+  it('exige código al despachar un pedido con despacho a domicilio', () => {
+    expect(requiereSeguimiento(despacho, 'Despachado')).toBe(true)
+  })
+
+  it('no lo exige en retiro en tienda', () => {
+    expect(requiereSeguimiento(retiro, 'Despachado')).toBe(false)
+  })
+
+  it('no lo exige para otros cambios de estado', () => {
+    expect(requiereSeguimiento(despacho, 'Entregado')).toBe(false)
+    expect(requiereSeguimiento(despacho, 'Cancelado')).toBe(false)
+  })
+})
+
+describe('etiquetaPuntoRetiro', () => {
+  it('une nombre y dirección', () => {
+    expect(etiquetaPuntoRetiro({ nombre: 'Tienda', direccion: 'Av. Valparaíso 1234' }))
+      .toBe('Tienda — Av. Valparaíso 1234')
+  })
+})
+
+describe('EMPRESAS_ENVIO', () => {
+  it('incluye las empresas con las que trabaja la tienda', () => {
+    expect(EMPRESAS_ENVIO).toEqual(['Starken', 'Chilexpress'])
+  })
 })

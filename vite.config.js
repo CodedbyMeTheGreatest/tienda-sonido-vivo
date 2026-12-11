@@ -21,7 +21,16 @@ export default defineConfig(({ mode }) => {
       setupFiles: './src/setupTests.js',
       coverage: {
         provider: 'v8',
-        include: ['src/utils/**', 'src/components/**', 'src/services/**'],
+        reportOnFailure: true,
+        include: [
+          'src/utils/**',
+          'src/dto/**',
+          'src/hooks/**',
+          'src/services/**',
+          'src/components/**',
+        ],
+        exclude: ['**/*.test.*'],
+        reporter: ['text', 'html'],
       },
     },
   }

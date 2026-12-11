@@ -3,16 +3,11 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import FormularioUsuario from "./FormularioUsuario";
 
-// Usuario válido para los casos de edición (RUN con dígito verificador correcto)
 const usuarioValido = {
     run: "123456785",
     nombres: "Camila",
     apellidos: "Rojas Muñoz",
     correo: "camila.rojas@gmail.com",
-    contrasena: "1234",
-    region: "Valparaíso",
-    comuna: "Viña del Mar",
-    direccion: "Av. Libertad 450",
     rol: "Administrador",
 };
 
@@ -45,22 +40,63 @@ describe("FormularioUsuario", () => {
 
             expect(onSubmit).not.toHaveBeenCalled();
             expect(screen.getByText(/RUN inválido/)).toBeInTheDocument();
+            expect(screen.getByText("Seleccione un rol.")).toBeInTheDocument();
         });
 
-        it("muestra los nombres de las regiones y deja la comuna sin opciones hasta elegir región", () => {
+        it("muestra los campos de contraseña y las opciones de rol", () => {
             dibujarFormulario();
 
-            expect(screen.getByRole("option", { name: "Valparaíso" })).toBeInTheDocument();
-            // sin región elegida no hay comunas disponibles
-            expect(screen.queryByRole("option", { name: "Maipú" })).not.toBeInTheDocument();
+            expect(screen.getByLabelText("Contraseña")).toBeInTheDocument();
+            expect(screen.getByLabelText("Confirmar Contraseña")).toBeInTheDocument();
+            expect(screen.getByRole("option", { name: "Vendedor" })).toBeInTheDocument();
         });
 
-        it("carga las comunas de la región elegida", async () => {
+        it("no pide región, comuna ni dirección (el cliente las completa en su perfil)", () => {
             dibujarFormulario();
 
-            await userEvent.selectOptions(screen.getByLabelText("Región"), "Región Metropolitana");
+            expect(screen.queryByLabelText("Región")).not.toBeInTheDocument();
+            expect(screen.queryByLabelText("Comuna")).not.toBeInTheDocument();
+            expect(screen.queryByLabelText("Dirección")).not.toBeInTheDocument();
+        });
 
-            expect(screen.getByRole("option", { name: "Maipú" })).toBeInTheDocument();
+        it("avisa cuando la confirmación de contraseña no coincide", async () => {
+            dibujarFormulario();
+
+            await userEvent.type(screen.getByLabelText("Contraseña"), "1234");
+            await userEvent.type(screen.getByLabelText("Confirmar Contraseña"), "x");
+
+            expect(screen.getByText("Las contraseñas no coinciden.")).toBeInTheDocument();
+        });
+
+        it("rechaza un correo con dominio no permitido", async () => {
+            dibujarFormulario();
+
+            await userEvent.type(screen.getByLabelText("Correo Electrónico"), "ana@yahoo.com");
+
+            expect(screen.getByText(/Correo inválido/)).toBeInTheDocument();
+        });
+
+        it("llama a onSubmit con los datos, sin confirmarContrasena, cuando todo es válido", async () => {
+            const { onSubmit } = dibujarFormulario();
+
+            await userEvent.type(screen.getByLabelText("RUN"), "123456785");
+            await userEvent.type(screen.getByLabelText("Nombres"), "Camila");
+            await userEvent.type(screen.getByLabelText("Apellidos"), "Rojas Muñoz");
+            await userEvent.type(screen.getByLabelText("Correo Electrónico"), "camila.rojas@gmail.com");
+            await userEvent.type(screen.getByLabelText("Contraseña"), "1234");
+            await userEvent.type(screen.getByLabelText("Confirmar Contraseña"), "1234");
+            await userEvent.selectOptions(screen.getByLabelText("Rol"), "Vendedor");
+            await userEvent.click(screen.getByRole("button", { name: "Agregar usuario" }));
+
+            expect(onSubmit).toHaveBeenCalledTimes(1);
+            expect(onSubmit).toHaveBeenCalledWith({
+                run: "123456785",
+                nombres: "Camila",
+                apellidos: "Rojas Muñoz",
+                correo: "camila.rojas@gmail.com",
+                contrasena: "1234",
+                rol: "Vendedor",
+            });
         });
     });
 
@@ -70,13 +106,19 @@ describe("FormularioUsuario", () => {
 
             expect(screen.getByLabelText("Nombres")).toHaveValue("Camila");
             expect(screen.getByLabelText("Correo Electrónico")).toHaveValue("camila.rojas@gmail.com");
-            // el RUN se ve como texto, no como campo editable
             expect(screen.getByText("123456785")).toBeInTheDocument();
             expect(screen.queryByRole("textbox", { name: "RUN" })).not.toBeInTheDocument();
             expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeInTheDocument();
         });
 
-        it("llama a onSubmit con los datos, sin confirmarContrasena, cuando todo es válido", async () => {
+        it("no pide contraseña al editar", () => {
+            dibujarFormulario(usuarioValido);
+
+            expect(screen.queryByLabelText("Contraseña")).not.toBeInTheDocument();
+            expect(screen.queryByLabelText("Confirmar Contraseña")).not.toBeInTheDocument();
+        });
+
+        it("llama a onSubmit con los datos del usuario cuando todo es válido", async () => {
             const { onSubmit } = dibujarFormulario(usuarioValido);
 
             await userEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
@@ -85,21 +127,15 @@ describe("FormularioUsuario", () => {
             expect(onSubmit).toHaveBeenCalledWith(usuarioValido);
         });
 
-        it("avisa cuando la confirmación de contraseña no coincide", async () => {
-            dibujarFormulario(usuarioValido);
+        it("marca error y no envía si un nombre queda demasiado corto", async () => {
+            const { onSubmit } = dibujarFormulario(usuarioValido);
 
-            await userEvent.type(screen.getByLabelText("Confirmar Contraseña"), "x");
+            await userEvent.clear(screen.getByLabelText("Nombres"));
+            await userEvent.type(screen.getByLabelText("Nombres"), "A");
+            expect(screen.getByText("Ingrese un valor válido (2 a 50 caracteres).")).toBeInTheDocument();
 
-            expect(screen.getByText("Las contraseñas no coinciden.")).toBeInTheDocument();
-        });
-
-        it("reinicia la comuna al cambiar la región", async () => {
-            dibujarFormulario(usuarioValido);
-            expect(screen.getByLabelText("Comuna")).toHaveValue("Viña del Mar");
-
-            await userEvent.selectOptions(screen.getByLabelText("Región"), "Región Metropolitana");
-
-            expect(screen.getByLabelText("Comuna")).toHaveValue("");
+            await userEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+            expect(onSubmit).not.toHaveBeenCalled();
         });
     });
 

@@ -4,6 +4,7 @@ import EstadoPedido from "../molecules/EstadoPedido";
 import ResumenCompra from "./ResumenCompra";
 import { ENTREGA_DESPACHO } from "../../utils/pedidos";
 import HistorialPedido from "../molecules/HistorialPedido";
+import SeguimientoPedido from "../molecules/SeguimientoPedido";
 
 function Comprobante({ pedido, mostrarImprimir = true }) {
     const fecha = new Date(pedido.fecha).toLocaleString("es-CL", { dateStyle: "long", timeStyle: "short" });
@@ -46,6 +47,7 @@ function Comprobante({ pedido, mostrarImprimir = true }) {
                     </dd>
             </dl>
 
+            <SeguimientoPedido pedido={pedido} />
             <ResumenCompra lineas={pedido.items} total={pedido.total} />
             <HistorialPedido historial={pedido.historial} />    
 
