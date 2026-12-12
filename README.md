@@ -15,9 +15,10 @@ Sonido Vivo es una tienda especializada en instrumentos musicales, equipos de so
 El catálogo incluye guitarras, bajos, baterías, teclados, amplificadores, micrófonos, pedales de efectos y accesorios, además de servicio de reparación de instrumentos de cuerda. Esta aplicación web (SPA en React) centraliza la venta online para clientes remotos y locales, y entrega un panel operativo y analítico para vendedores y administradores.
 
 ## Repositorios y documentación relacionados
-- **Backend (API REST):** [URL del repositorio del backend]
-- **Documentación de la API (Swagger):** `http://[IP_BACKEND]:3000/api-docs`
-- **Material complementario** (ERS y otros documentos del semestre): [https://drive.google.com/drive/folders/1yBC232qOvIjry0WJZZulEDMttQJMAu9i?usp=drive_link](https://drive.google.com/drive/folders/1yBC232qOvIjry0WJZZulEDMttQJMAu9i?usp=drive_link)
+- **Backend (API REST):** (https://github.com/nicolastapiarojas55-commits/Sonido-vivo-Backend/tree/main) [https://github.com/nicolastapiarojas55-commits/Sonido-vivo-Backend/tree/main]
+- **Documentación de la API (Swagger):** `http://[IP_BACKEND]:3000/api-docs` o `http://[IP_ELASTICA/api-docs]`
+- **Documentación del proyecto:** [https://drive.google.com/drive/folders/1yBC232qOvIjry0WJZZulEDMttQJMAu9i?usp=drive_link](https://drive.google.com/drive/folders/1yBC232qOvIjry0WJZZulEDMttQJMAu9i?usp=drive_link)
+- **Video de presentación EFT:** [https://drive.google.com/file/d/12pYXp14rw5dFQWaNT_yoyV2yLRLMVK9-/view?usp=drive_link](https://drive.google.com/file/d/12pYXp14rw5dFQWaNT_yoyV2yLRLMVK9-/view?usp=drive_link)
   
 Este repositorio contiene **solo el frontend**. Para funcionar requiere el backend en ejecución junto con PostgreSQL y Redis.
 
@@ -50,6 +51,102 @@ Página  →  Contexto  →  Servicio de API  →  DTO  →  Axios (withCredenti
 | Exigen sesión | `/perfil`, `/checkout`, `/compra-exitosa/:id`, `/compra-fallida`, `/mis-pedidos` |
 | Administrador y Vendedor | `/admin`, `/admin/productos`, `/admin/pedidos` |
 | Solo Administrador | `/admin/categorias`, `/admin/usuarios`, `/admin/reportes` |
+
+
+## Configuración y ejecución (Desarrollo Local)
+
+1. Clonar el repositorio e instalar dependencias:
+```bash
+npm install
+
+```
+
+2. Configurar `.env` (en desarrollo local usar ruta relativa para el proxy de cookies):
+```env
+VITE_API_URL=/api/v1
+VITE_PROXY_TARGET=http://localhost:3000
+
+```
+
+3. Levantar el servidor de desarrollo:
+```bash
+npm run dev
+
+```
+
+Disponible en: `http://localhost:5173/tienda-sonido-vivo/`
+
+## Pruebas y cobertura
+
+```bash
+# Ejecutar suite de pruebas unitarias y de componentes
+npm run test:run
+
+# Generar reporte de cobertura
+npm run test:cov
+
+```
+
+## Despliegue en Producción (AWS EC2 + Nginx)
+
+1. Configurar .env apuntando únicamente a la ruta relativa de la API:
+
+```bash
+VITE_API_URL=/api/v1
+```
+
+2. Compilar el proyecto y copiar los archivos estáticos a Nginx:
+
+```bash
+npm run build
+sudo mkdir -p /var/www/html/tienda-sonido-vivo
+sudo cp -r dist/* /var/www/html/tienda-sonido-vivo/
+```
+
+3. Configurar /etc/nginx/sites-available/default (reemplazando 172.31.X.X por la IP privada del backend) y reiniciar Nginx.
+
+```bash
+server {
+    listen 80;
+    server_name _;
+
+    root /var/www/html;
+    index index.html;
+
+    # 1. Redirige http://[ELASTIC-IP]/ directo a la tienda
+    location = / {
+        return 301 /tienda-sonido-vivo/;
+    }
+
+    # 2. Sirve el build de React y evita 404 al recargar con F5
+    location /tienda-sonido-vivo/ {
+        try_files $uri $uri/ /tienda-sonido-vivo/index.html;
+    }
+
+    # 3. Conecta /api/v1/ con el Backend usando su IP privada
+    location /api/v1/ {
+        proxy_pass http://172.31.X.X:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # 4. Permite abrir Swagger desde http://[ELASTIC-IP]/api-docs
+    location /api-docs {
+        proxy_pass http://172.31.X.X:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+```bash
+sudo nginx -t && sudo systemctl restart nginx
+```
+
+Disponible en:` http://[ELASTIC_IP]/tienda-sonido-vivo/`
 
 ## Estructura del proyecto
 ```
@@ -230,44 +327,3 @@ tienda-sonido-vivo/
 * **Recharts** (gráficos ejecutivos de ventas y estados en panel administrativo)
 * **Leaflet** (mapa interactivo de tienda física y puntos de retiro)
 * **Vitest + Testing Library + jsdom** (`^5.0.5` / `^7.0.1` / `^30.1.3`)
-
-## Configuración y ejecución
-
-1. Clonar el repositorio e instalar dependencias:
-```bash
-npm install
-
-```
-
-2. Configurar `.env` (en desarrollo local usar ruta relativa para el proxy de cookies):
-```env
-VITE_API_URL=/api/v1
-VITE_PROXY_TARGET=http://localhost:3000
-
-```
-
-3. Levantar el servidor de desarrollo:
-```bash
-npm run dev
-
-```
-
-Disponible en `http://localhost:5173/tienda-sonido-vivo/` o `http://[IP_PUBLICA_FRONT]:5173/tienda-sonido-vivo/`.
-
-## Pruebas y cobertura
-
-```bash
-# Ejecutar suite de pruebas unitarias y de componentes
-npm run test:run
-
-# Generar reporte de cobertura
-npm run test:cov
-
-```
-
-## Despliegue (Equipo)
-El frontend y el backend se despliegan en instancias EC2 de AWS Academy, y la base de datos PostgreSQL en Amazon RDS.
- 
-- Dirección del frontend desplegado: `http://[IP_PUBLICA_FRONT]:5173/tienda-sonido-vivo/`
-- Forma de despliegue: [completar: build servido desde EC2 o servidor de desarrollo con `--host`]
-- Las direcciones IP públicas cambian al reiniciar el laboratorio: actualizar `VITE_API_URL` y volver a generar el frontend, y actualizar `CORS_ORIGINS` en el backend.
